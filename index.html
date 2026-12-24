@@ -23,7 +23,7 @@ a{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
 // 한 번 넘긴 탭은 주소를 비운다. 그대로 두면 다음 버튼을 누를 때 남은 탭이 지난 주소를 또 연다.
 const RULE = /^#(?:(auto)\/)?((?:chat|project)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
 const a = document.getElementById("go");
-let timer = 0;
+let timer = 0, sent = false;
 function rest(text) {
   clearTimeout(timer);
   a.removeAttribute("href");
@@ -34,13 +34,16 @@ function run() {
   a.hidden = false;
   if (!m) return rest("열 주소가 없어요");
   clearTimeout(timer);
+  sent = false;
   a.href = "https://claude.ai/" + m[2];
   a.textContent = "아무 데나 누르세요";
-  if (m[1]) timer = setTimeout(() => location.href = a.href, 100);
+  if (m[1]) timer = setTimeout(() => { sent = true; location.href = a.href; }, 100);
 }
-// 앱으로 넘어가 이 탭이 가려지면 끝난 것이다.
+a.addEventListener("click", () => sent = true);
+// 넘긴 뒤에 이 탭이 가려지면 끝난 것이다. 넘기기 전이면 주소를 그대로 둔다.
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "hidden" || !location.hash) return;
+  if (document.visibilityState !== "hidden" || !sent) return;
+  sent = false;
   history.replaceState(null, "", location.pathname);
   rest("이 탭은 닫아도 돼요");
 });
