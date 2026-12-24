@@ -21,13 +21,33 @@ a{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
 // #click/chat/<id>           : 0.1초 뒤 링크를 대신 누르는 방식
 // #tap/chat/<id>             : 자동 이동 없이 화면을 누르면 이동
 // claude.ai 의 채팅과 프로젝트 말고는 어디로도 보내지 않는다.
-const m = /^#(?:(click|tap)\/)?((?:chat|project)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(location.hash);
+// 한 번 넘긴 탭은 주소를 비운다. 그대로 두면 다음 버튼을 누를 때 남은 탭이 지난 주소를 또 연다.
+const RULE = /^#(?:(click|tap)\/)?((?:chat|project)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
 const a = document.getElementById("go");
-a.hidden = false;
-if (m) {
+let timer = 0;
+function rest(text) {
+  clearTimeout(timer);
+  a.removeAttribute("href");
+  a.textContent = text;
+}
+function run() {
+  const m = RULE.exec(location.hash);
+  a.hidden = false;
+  if (!m) return rest("열 주소가 없어요");
+  clearTimeout(timer);
   a.href = "https://claude.ai/" + m[2];
-  if (m[1] !== "tap") setTimeout(() => m[1] === "click" ? a.click() : location.href = a.href, 100);
-} else a.textContent = "열 주소가 없어요";
+  a.textContent = "화면을 누르면 Claude가 열려요";
+  if (m[1] !== "tap") timer = setTimeout(() => m[1] === "click" ? a.click() : location.href = a.href, 100);
+}
+// 앱으로 넘어가 이 탭이 가려지면 끝난 것이다.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden" || !location.hash) return;
+  history.replaceState(null, "", location.pathname);
+  rest("이 탭은 닫아도 돼요");
+});
+// 사파리가 새 탭 대신 이 탭을 다시 쓰면 주소 조각만 바뀐다.
+addEventListener("hashchange", () => { if (location.hash) run(); });
+run();
 </script>
 </body>
 </html>
