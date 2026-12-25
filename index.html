@@ -18,10 +18,11 @@ a{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
 <script>
 // 받은 주소 조각(#...)을 Claude 주소로 넘긴다. 조각은 서버로 전송되지 않는다.
 // #chat/<id>, #project/<id>  : 화면 아무 데나 누르면 이동(직접 누른 것이라 사파리가 "열기" 를 묻지 않는다)
+// #code/project/chan_<id>    : 코디네이터가 있는 베타 프로젝트, 누르면 이동
 // #auto/chat/<id>            : 0.1초 뒤 자동으로 이동(사파리가 매번 "열기" 를 묻는다)
 // claude.ai 의 채팅과 프로젝트 말고는 어디로도 보내지 않는다.
 // 한 번 넘긴 탭은 주소를 비운다. 그대로 두면 다음 버튼을 누를 때 남은 탭이 지난 주소를 또 연다.
-const RULE = /^#(?:(auto)\/)?((?:chat|project)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+const RULE = /^#(?:(auto)\/)?((?:chat|project)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|code\/project\/chan_[0-9A-Za-z]{10,40})$/i;
 const a = document.getElementById("go");
 let timer = 0, sent = false;
 function rest(text) {
